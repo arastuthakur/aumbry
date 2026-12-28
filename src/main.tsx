@@ -4,4 +4,4 @@ import './styles.css'
 import App from './App'
 import { VaultGate } from './vault'
 
-createRoot(document.getElementById('root')!).render(<StrictMode><VaultGate>{logout => <App onLogout={logout}/>}</VaultGate></StrictMode>)
+createRoot(document.getElementById('root')!).render(<StrictMode><VaultGate>{(logout, demo) => <App onLogout={logout} demo={demo}/>}</VaultGate></StrictMode>)

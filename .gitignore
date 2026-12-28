@@ -10,6 +10,8 @@ src-tauri/gen/
 /src-tauri/icons/ios/
 /src-tauri/icons/icon.icns
 *.nook
+*.nook.*.backup
+*.before-v2-*.backup
 *.sqlite
 *.sqlite3
 *.sqlite3-*

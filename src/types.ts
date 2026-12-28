@@ -15,7 +15,7 @@ export type Transaction = {
 export type Account = { id: string; name: string; kind: 'Bank' | 'Credit card' | 'Credit line'; balance: Money; limit?: Money; color: string }
 
 export const formatInr = (paise: Money, compact = false) => new Intl.NumberFormat('en-IN', {
-  style: 'currency', currency: 'INR', maximumFractionDigits: 0,
+  style: 'currency', currency: 'INR', minimumFractionDigits: paise % 100 ? 2 : 0, maximumFractionDigits: 2,
   notation: compact ? 'compact' : 'standard', compactDisplay: 'short'
 }).format(paise / 100)
 

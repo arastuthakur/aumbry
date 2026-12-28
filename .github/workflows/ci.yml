@@ -36,11 +36,25 @@ jobs:
         working-directory: src-tauri
         run: cargo test --locked
       - name: Build standalone preview
-        run: npm run tauri -- build --debug --no-bundle
-      - name: Upload Windows preview executable
+        run: npm run tauri -- build --no-bundle
+      - name: Verify Windows GUI subsystem
+        shell: pwsh
+        run: |
+          $exe = [System.IO.File]::ReadAllBytes((Resolve-Path 'src-tauri/target/release/Nook.exe'))
+          $peOffset = [BitConverter]::ToInt32($exe, 60)
+          $subsystem = [BitConverter]::ToUInt16($exe, $peOffset + 92)
+          if ($subsystem -ne 2) { throw "Nook.exe is not a Windows GUI executable (subsystem $subsystem)" }
+      - name: Package Windows preview
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path package | Out-Null
+          Copy-Item src-tauri/target/release/Nook.exe package/Nook.exe
+          Copy-Item WINDOWS_README.txt package/README.txt
+          Compress-Archive -Path package/Nook.exe,package/README.txt -DestinationPath Nook-windows-x64-preview.zip
+      - name: Upload Windows preview package
         uses: actions/upload-artifact@v4
         with:
           name: nook-windows-x64-preview
-          path: src-tauri/target/debug/arthadesk.exe
+          path: Nook-windows-x64-preview.zip
           if-no-files-found: error
           retention-days: 7

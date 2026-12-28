@@ -2,7 +2,7 @@
 
 Nook is an early Windows desktop preview for private notes and personal finance. It is local-first and built with Tauri, Rust, React and SQLite.
 
-**Preview status:** Personal notes can be saved in a password-protected, encrypted vault. Financial accounts, transactions, charts and reports are demonstration data; transaction edits are not saved. Do not rely on the finance screens for financial records. This project has not undergone an independent security audit.
+**Preview status:** Explore a temporary demo without creating a vault, or create a password-protected local vault for notes and basic income/expense entries. Private entries are saved in that vault. Account totals show recorded movement only; opening balances, transfers, credit cards, loans, budgets and reports are not yet supported. Do not rely on this preview as a complete financial record. It has not undergone an independent security audit.
 
 ## Portable vault
 
@@ -10,11 +10,11 @@ Create a vault at a location you choose or open an existing one on the welcome s
 
 SQLCipher uses AES-256, authenticated database pages and password-based key derivation. Password quality matters. This preview does not implement a post-quantum public-key exchange and is not certified quantum-proof.
 
-Existing local vaults can be opened using **Open my previous local vault**. The legacy vault is not moved or deleted automatically.
+Existing local vaults can be opened using **Open my previous local vault**. Before upgrading an older vault for the ledger, Nook creates an encrypted backup beside it with a `.before-v2-*.backup` suffix. Keep that backup and your password safe; the legacy vault is not moved or deleted automatically.
 
 ## Running the preview
 
-Use the Windows x64 preview executable from the release. Microsoft Edge WebView2 Runtime is required. The preview executable is a debug build, not an installer or a production release.
+Download the Windows x64 preview ZIP from the release, extract it, and open `Nook.exe`. The ZIP includes a `README.txt`. Node.js and Rust are not needed to run it; Microsoft Edge WebView2 Runtime is required. The executable is not an installer or a production release.
 
 ## Development
 
@@ -27,6 +27,6 @@ cd src-tauri
 cargo test --locked
 ```
 
-The standalone debug preview can be built from the project root with `npm run tauri -- build --debug --no-bundle`. Never commit vault files, backups, personal financial records, environment files or credentials.
+The standalone preview can be built from the project root with `npm run tauri -- build --no-bundle`. Never commit vault files, backups, personal financial records, environment files or credentials.
 
 The Windows GitHub Actions workflow builds the frontend, runs the Rust tests, and produces a temporary unsigned preview executable. Its checks do not establish production readiness or replace clean-machine and security testing.

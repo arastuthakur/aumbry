@@ -2,7 +2,7 @@ mod database;
 mod vault;
 use std::{path::PathBuf, sync::Mutex};
 use tauri::{Manager, State};
-use vault::{Note, Vault};
+use vault::{LedgerInput, LedgerSnapshot, Note, Vault};
 struct AppState { legacy_path: PathBuf, selected_path: Mutex<Option<PathBuf>>, vault: Mutex<Option<Vault>> }
 #[tauri::command]
 fn legacy_vault_exists(state: State<'_, AppState>) -> bool { state.legacy_path.is_file() }
@@ -35,15 +35,23 @@ fn unlock_vault(state: State<'_, AppState>, password: String, create: bool) -> R
 #[tauri::command]
 fn lock_vault(state: State<'_, AppState>) -> Result<(), String> { *state.vault.lock().map_err(|_| "Vault unavailable".to_string())? = None; Ok(()) }
 #[tauri::command]
+fn start_demo(state: State<'_, AppState>) -> Result<(), String> { let mut guard = state.vault.lock().map_err(|_| "Vault unavailable".to_string())?; if guard.is_some() { return Err("Close the current vault first".into()); } *guard = Some(Vault::demo()?); Ok(()) }
+#[tauri::command]
 fn list_notes(state: State<'_, AppState>) -> Result<Vec<Note>, String> { state.vault.lock().map_err(|_| "Vault unavailable".to_string())?.as_ref().ok_or("Unlock your vault first".to_string())?.list_notes() }
 #[tauri::command]
 fn save_note(state: State<'_, AppState>, id: String, title: String, body: String) -> Result<(), String> { state.vault.lock().map_err(|_| "Vault unavailable".to_string())?.as_mut().ok_or("Unlock your vault first".to_string())?.save_note(&id, &title, &body) }
 #[tauri::command]
 fn delete_note(state: State<'_, AppState>, id: String) -> Result<(), String> { state.vault.lock().map_err(|_| "Vault unavailable".to_string())?.as_mut().ok_or("Unlock your vault first".to_string())?.delete_note(&id) }
+#[tauri::command]
+fn ledger(state: State<'_, AppState>) -> Result<LedgerSnapshot, String> { state.vault.lock().map_err(|_| "Vault unavailable".to_string())?.as_ref().ok_or("Unlock your vault first".to_string())?.ledger() }
+#[tauri::command]
+fn save_entry(state: State<'_, AppState>, entry: LedgerInput) -> Result<(), String> { state.vault.lock().map_err(|_| "Vault unavailable".to_string())?.as_mut().ok_or("Unlock your vault first".to_string())?.save_entry(entry) }
+#[tauri::command]
+fn delete_entry(state: State<'_, AppState>, id: String) -> Result<(), String> { state.vault.lock().map_err(|_| "Vault unavailable".to_string())?.as_mut().ok_or("Unlock your vault first".to_string())?.delete_entry(&id) }
 pub fn run() {
     tauri::Builder::default().setup(|app| {
         let path = app.path().app_data_dir()?.join("vault.sqlite3");
         app.manage(AppState { legacy_path: path, selected_path: Mutex::new(None), vault: Mutex::new(None) }); Ok(())
-    }).invoke_handler(tauri::generate_handler![legacy_vault_exists, choose_vault, select_legacy_vault, unlock_vault, lock_vault, list_notes, save_note, delete_note])
-    .run(tauri::generate_context!()).expect("error while running ArthaDesk");
+    }).invoke_handler(tauri::generate_handler![legacy_vault_exists, choose_vault, select_legacy_vault, unlock_vault, lock_vault, start_demo, list_notes, save_note, delete_note, ledger, save_entry, delete_entry])
+    .run(tauri::generate_context!()).expect("error while running Nook");
 }
