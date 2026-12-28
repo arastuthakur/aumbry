@@ -2,6 +2,13 @@ node_modules/
 dist/
 src-tauri/target/
 src-tauri/gen/
+# Local planning and release drafts
+/PRODUCTION_READINESS.md
+/RELEASE_NOTES.md
+# Generated icons for platforms not currently supported
+/src-tauri/icons/android/
+/src-tauri/icons/ios/
+/src-tauri/icons/icon.icns
 *.nook
 *.sqlite
 *.sqlite3
