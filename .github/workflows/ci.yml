@@ -1,0 +1,46 @@
+name: Windows checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Build frontend
+        run: npm run build
+      - name: Select Rust toolchain
+        run: |
+          rustup toolchain install 1.94.0 --profile minimal
+          rustup default 1.94.0
+      - name: Configure native Perl for SQLCipher
+        shell: pwsh
+        run: |
+          $perlDir = 'C:\Strawberry\perl\bin'
+          if (-not (Test-Path "$perlDir\perl.exe")) { throw 'Native Windows Perl is required to build OpenSSL' }
+          $perlDir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Test Rust and encrypted vault
+        working-directory: src-tauri
+        run: cargo test --locked
+      - name: Build standalone preview
+        run: npm run tauri -- build --debug --no-bundle
+      - name: Upload Windows preview executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: nook-windows-x64-preview
+          path: src-tauri/target/debug/arthadesk.exe
+          if-no-files-found: error
+          retention-days: 7
