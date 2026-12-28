@@ -11,7 +11,7 @@
   },
   "app": {
     "windows": [{ "title": "Nook — your personal space", "width": 1280, "height": 800, "minWidth": 1100, "minHeight": 700, "resizable": true }],
-    "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com;" }
+    "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self';" }
   },
   "bundle": {
     "active": true,
