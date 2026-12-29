@@ -5,6 +5,8 @@ src-tauri/gen/
 # Local planning and release drafts
 /PRODUCTION_READINESS.md
 /RELEASE_NOTES.md
+# Generated local video deliverable
+/deliverables/Nook-overview.mp4
 # Generated icons for platforms not currently supported
 /src-tauri/icons/android/
 /src-tauri/icons/ios/
