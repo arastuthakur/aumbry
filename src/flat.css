@@ -19,7 +19,8 @@
 
 *, *::before, *::after { box-shadow: none !important; text-shadow: none !important; }
 body, .app-shell, .main-area { background: var(--flat-bg); color: var(--flat-text); }
-body, button, input, textarea, select, h1, h2, h3, .brand-mark, .vault-story h2, .coming-soon h2 {
+body, button, input, textarea, select, h1, h2, h3, .brand, .brand-mark, .vault-story h2, .coming-soon h2,
+.table-tools, .record strong, .balance-row strong, .total-row strong, .credit-number strong {
   font-family: Roboto, 'Helvetica Neue', Arial, sans-serif !important;
 }
 h1, h2, h3 { color: var(--flat-text); font-weight: 700; }
