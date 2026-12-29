@@ -147,7 +147,11 @@ fn restore_android_vault(source: &std::path::Path, target: &std::path::Path, pas
             .map_err(|e| format!("Could not preserve the previous vault: {e}"))?;
         archive.keep().map_err(|e| format!("Could not retain the previous vault: {e}"))?;
     }
-    fs::File::open(source).and_then(|file| file.sync_all()).map_err(|e| format!("Could not sync vault: {e}"))?;
+    fs::OpenOptions::new()
+        .write(true)
+        .open(source)
+        .and_then(|file| file.sync_all())
+        .map_err(|e| format!("Could not sync vault: {e}"))?;
     fs::rename(source, target).map_err(|e| format!("Could not install the restored vault: {e}"))?;
     Vault::open(target, password, false)
 }
