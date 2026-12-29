@@ -50,9 +50,9 @@ async fn choose_vault(state: State<'_, AppState>, create: bool) -> Result<Option
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     {
         let selected = tauri::async_runtime::spawn_blocking(move || {
-            let dialog = rfd::FileDialog::new().add_filter("Zenvellia vault", &["zenvellia", "aumbry", "nook", "sqlite3", "db"]);
+            let dialog = rfd::FileDialog::new().add_filter("Aumbry vault", &["aumbry", "nook", "sqlite3", "db"]);
             if create {
-                dialog.set_file_name("My Zenvellia.zenvellia").save_file()
+                dialog.set_file_name("My Aumbry.aumbry").save_file()
             } else {
                 dialog.pick_file()
             }
@@ -160,7 +160,7 @@ mod restore_tests {
     fn restore_validates_before_replacing_an_active_vault() {
         let dir = tempfile::tempdir().unwrap();
         let active = dir.path().join("active.aumbry");
-        let staged = dir.path().join("import.zenvellia");
+        let staged = dir.path().join("import.aumbry");
         let mut original = Vault::open(&active, "original password", true).unwrap();
         original.save_note("original", "Original", "Keep this").unwrap();
         drop(original);
@@ -206,7 +206,7 @@ async fn android_files(app: &tauri::AppHandle, operation: &'static str, path: Pa
     let plugin = app.state::<tauri::plugin::PluginHandle<tauri::Wry>>().inner().clone();
     tauri::async_runtime::spawn_blocking(move || {
         plugin.run_mobile_plugin::<ResultPayload>(operation, serde_json::json!({
-            "path": path, "fileName": "Zenvellia backup.zenvellia"
+            "path": path, "fileName": "Aumbry backup.aumbry"
         })).map(|result| result.completed).map_err(|e| e.to_string())
     }).await.map_err(|_| "Android document picker unavailable".to_string())?
 }
@@ -217,8 +217,8 @@ async fn export_vault(_app: tauri::AppHandle, state: State<'_, AppState>, passwo
     {
         let destination = tauri::async_runtime::spawn_blocking(|| {
             rfd::FileDialog::new()
-                .add_filter("Zenvellia vault", &["zenvellia"])
-                .set_file_name("Zenvellia backup.zenvellia")
+                .add_filter("Aumbry vault", &["aumbry"])
+                .set_file_name("Aumbry backup.aumbry")
                 .save_file()
         }).await.map_err(|_| "Could not open the file picker".to_string())?;
         let Some(destination) = destination else { return Ok(false); };
@@ -301,7 +301,7 @@ pub fn run() {
     #[cfg(target_os = "android")]
     let builder = builder.plugin(tauri::plugin::Builder::<tauri::Wry>::new("vault-files")
         .setup(|app, api| {
-            let handle = api.register_android_plugin("app.zenvellia.bridge", "VaultFiles")?;
+            let handle = api.register_android_plugin("app.aumbry.bridge", "VaultFiles")?;
             app.manage(handle);
             Ok(())
         }).build());
@@ -342,5 +342,5 @@ pub fn run() {
             delete_entry
         ])
         .run(tauri::generate_context!())
-        .expect("error while running Zenvellia");
+        .expect("error while running Aumbry");
 }

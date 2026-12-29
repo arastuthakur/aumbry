@@ -141,7 +141,7 @@ input::placeholder, textarea::placeholder { color: #596273; opacity: 1; }
   padding: 34px 32px;
 }
 .vault-card-badge { margin-bottom: 20px; display: inline-flex; }
-.zenvellia-mark-svg { display: block; flex-shrink: 0; border-radius: 22%; }
+.aumbry-mark-svg { display: block; flex-shrink: 0; border-radius: 22%; }
 .brand { letter-spacing: -0.025em; gap: 10px; }
 .brand-wordmark { display: block; line-height: 1; font-size: 22px; font-weight: 800; color: #fff; }
 .mobile-brand-actions { display: none; }

@@ -1,11 +1,11 @@
-export function ZenvelliaMark({ size = 32, dark = true }: { size?: number; dark?: boolean }) {
+export function AumbryMark({ size = 32, dark = true }: { size?: number; dark?: boolean }) {
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 512 512"
       aria-hidden="true"
-      className="zenvellia-mark-svg"
+      className="aumbry-mark-svg"
     >
       <rect width="512" height="512" rx="112" fill={dark ? '#1f2937' : '#0d47a1'} />
       <path

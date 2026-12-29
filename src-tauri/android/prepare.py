@@ -5,11 +5,11 @@ from pathlib import Path
 
 source = Path(__file__).resolve().parent
 main = source.parent / "gen" / "android" / "app" / "src" / "main"
-plugin = main / "java" / "app" / "zenvellia" / "bridge"
+plugin = main / "java" / "app" / "aumbry" / "bridge"
 plugin.mkdir(parents=True, exist_ok=True)
 (plugin / "VaultFiles.kt").write_bytes((source / "VaultFiles.kt").read_bytes())
-(main.parents[1] / "zenvellia-bridge.pro").write_text(
-    "-keep class app.zenvellia.bridge.** { *; }\n",
+(main.parents[1] / "aumbry-bridge.pro").write_text(
+    "-keep class app.aumbry.bridge.** { *; }\n",
     encoding="utf-8",
 )
 

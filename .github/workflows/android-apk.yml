@@ -109,7 +109,7 @@ jobs:
             VERSION="$(node -p "require('./package.json').version")"
             test "$GITHUB_REF_NAME" = "v$VERSION"
             echo "Configuring release signing from GitHub Secrets..."
-            KEYSTORE_PATH="$(pwd)/src-tauri/gen/android/app/zenvellia-release.p12"
+            KEYSTORE_PATH="$(pwd)/src-tauri/gen/android/app/aumbry-release.p12"
             printf '%s' "$KEYSTORE_B64" | tr -d '\n\r ' | base64 --decode > "$KEYSTORE_PATH"
             keytool -list -keystore "$KEYSTORE_PATH" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null
             {
@@ -202,14 +202,14 @@ jobs:
             expected_id=com.aumbry.app
             if [ "$SIGN_MODE" = debug-preview ]; then expected_id=com.aumbry.app.test; fi
             test "$("$ANALYZER" manifest application-id "$apk")" = "$expected_id"
-            cp "$apk" "dist-apk/Zenvellia-$VERSION-$arch-$label.apk"
+            cp "$apk" "dist-apk/Aumbry-$VERSION-$arch-$label.apk"
           done < <(find src-tauri/gen/android/app/build/outputs/apk -type f -name '*-release.apk' ! -name '*-unsigned.apk')
-          test -s "dist-apk/Zenvellia-$VERSION-arm64-v8a-$label.apk"
-          test -s "dist-apk/Zenvellia-$VERSION-x86_64-$label.apk"
+          test -s "dist-apk/Aumbry-$VERSION-arm64-v8a-$label.apk"
+          test -s "dist-apk/Aumbry-$VERSION-x86_64-$label.apk"
 
       - name: Remove signing files
         if: always()
-        run: rm -f src-tauri/gen/android/app/zenvellia-release.p12 src-tauri/gen/android/keystore.properties
+        run: rm -f src-tauri/gen/android/app/aumbry-release.p12 src-tauri/gen/android/keystore.properties
 
       - name: Enable KVM
         run: |
@@ -229,7 +229,7 @@ jobs:
       - name: Upload verified APKs
         uses: actions/upload-artifact@v4
         with:
-          name: zenvellia-android-${{ env.SIGN_MODE }}
+          name: aumbry-android-${{ env.SIGN_MODE }}
           path: dist-apk/*.apk
           if-no-files-found: error
           retention-days: 14
@@ -243,11 +243,11 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: zenvellia-android-release
+          name: aumbry-android-release
           path: dist-apk
       - uses: softprops/action-gh-release@v2
         with:
-          name: Zenvellia ${{ github.ref_name }} Android preview
+          name: Aumbry ${{ github.ref_name }} Android preview
           prerelease: true
           make_latest: false
           files: dist-apk/*-preview.apk

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { invoke, isTauri } from '@tauri-apps/api/core'
 import { ArrowRight, FolderOpen, KeyRound, LockKeyhole, Plus } from 'lucide-react'
-import { ZenvelliaMark } from './BrandMark'
+import { AumbryMark } from './BrandMark'
 
 type Note = { id: string; title: string; body: string; updated_at: string }
 
@@ -19,7 +19,7 @@ export function VaultGate({ children }: { children: (logout: () => void, demo: b
   const [busy, setBusy] = useState(false)
   useEffect(() => {
     if (unlocked) return
-    if (!isTauri()) { setError('Open the Zenvellia app to use the local vault.'); return }
+    if (!isTauri()) { setError('Open the Aumbry app to use the local vault.'); return }
     invoke<boolean>('is_mobile').then(setMobile).catch(() => {})
     invoke<boolean>('legacy_vault_exists').then(setLegacy).catch(e => setError(String(e)))
   }, [unlocked])
@@ -56,8 +56,8 @@ export function VaultGate({ children }: { children: (logout: () => void, demo: b
     <div className="vault-screen">
       <div className="vault-story">
         <div className="vault-wordmark">
-          <ZenvelliaMark size={38} dark={false} />
-          <span className="wordmark-text">zenvellia<span className="brand-period">.</span></span>
+          <AumbryMark size={38} dark={false} />
+          <span className="wordmark-text">aumbry<span className="brand-period">.</span></span>
         </div>
         <div className="vault-story-copy">
           <span className="welcome-kicker">YOUR LIFE, IN ONE PLACE</span>
@@ -69,9 +69,9 @@ export function VaultGate({ children }: { children: (logout: () => void, demo: b
 
       <form className="vault-card" onSubmit={unlock}>
         <div className="vault-card-badge">
-          <ZenvelliaMark size={44} dark />
+          <AumbryMark size={44} dark />
         </div>
-        <p className="section-kicker">WELCOME TO ZENVELLIA</p>
+        <p className="section-kicker">WELCOME TO AUMBRY</p>
         <h1>{path ? (restoring ? 'Restore your vault.' : create ? 'Create your vault.' : 'Unlock your vault.') : 'Your space, anywhere.'}</h1>
         <p className="vault-subtitle">{mobile ? 'Try the temporary demo first, or unlock your encrypted on-device vault.' : 'Try the temporary demo first, or choose a private vault file to save your work.'}</p>
 
@@ -134,7 +134,7 @@ export function VaultGate({ children }: { children: (logout: () => void, demo: b
         {error && <p className="vault-error" role="alert">{error}</p>}
         <div className="vault-foot">
           <LockKeyhole size={12} />
-          <span>{mobile ? 'ENCRYPTED LOCAL VAULT ON THIS DEVICE' : 'LOCK ZENVELLIA BEFORE COPYING YOUR VAULT FILE'}</span>
+          <span>{mobile ? 'ENCRYPTED LOCAL VAULT ON THIS DEVICE' : 'LOCK AUMBRY BEFORE COPYING YOUR VAULT FILE'}</span>
         </div>
       </form>
     </div>

@@ -1,5 +1,5 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 
 fn main() {
-    zenvellia_lib::run();
+    aumbry_lib::run();
 }

@@ -1,4 +1,4 @@
-package app.zenvellia.bridge
+package app.aumbry.bridge
 
 import android.app.Activity
 import android.content.Intent

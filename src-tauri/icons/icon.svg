@@ -1,5 +1,5 @@
 <svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-  <!-- Background: Zenvellia flat slate -->
+  <!-- Background: Aumbry flat slate -->
   <rect width="512" height="512" rx="112" fill="#1f2937"/>
   <!-- Outer recessed alcove frame (clean cobalt arch) -->
   <path d="M124 236C124 159.78 183.1 98 256 98C328.9 98 388 159.78 388 236V396C388 404.84 380.84 412 372 412H140C131.16 412 124 404.84 124 396V236Z" fill="#1976d2"/>

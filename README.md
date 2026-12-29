@@ -1,18 +1,18 @@
-# Zenvellia
+# Aumbry
 
-Zenvellia is an offline workspace for notes and personal finance, formerly called Aumbry and Nook. The preview includes a temporary demo, an encrypted vault, notes, and basic income and expense tracking. Account totals show recorded movement. Transfers, opening balances, credit cards, loans, budgets, and reports are still outside this preview.
+Aumbry is an offline workspace for notes and personal finance, formerly called Nook. The preview includes a temporary demo, an encrypted vault, notes, and basic income and expense tracking. Account totals show recorded movement. Transfers, opening balances, credit cards, loans, budgets, and reports are still outside this preview.
 
 ## Install
 
 Download a matching APK from the repository's Releases page. Choose `arm64-v8a` for compatible Android phones or `x86_64` for compatible devices and emulators. The minimum Android version is 7. APKs labeled **test** use a separate app ID and are intended for temporary testing. APKs labeled **preview** use the existing release app ID and require the same signing key as earlier releases for in-place updates.
 
-On Windows, extract the Windows x64 preview ZIP and run `Zenvellia.exe`. Windows needs the Microsoft Edge WebView2 Runtime. The portable EXE does not need Node.js or Rust.
+On Windows, extract the Windows x64 preview ZIP and run `Aumbry.exe`. Windows needs the Microsoft Edge WebView2 Runtime. The portable EXE does not need Node.js or Rust.
 
 ## Move or restore a vault
 
 1. In a private vault, open **Settings → Export encrypted backup** and choose a password for the backup file. Keep the file and its password.
 2. On Android, lock the active vault and choose **Restore from an encrypted file**. Choose the file and enter its password. If you already have a vault, the previous encrypted file stays on the device and is available via **Open my previous local vault**. Import accepts files up to 512 MB.
-3. On Windows, choose **Open a vault** and select the encrypted file. The app opens `.zenvellia`, `.aumbry`, and `.nook` vault files. **Open my previous local vault** also looks for the old default Windows vault.
+3. On Windows, choose **Open a vault** and select the encrypted file. The app opens `.aumbry` and `.nook` vault files. **Open my previous local vault** also looks for the old default Windows vault.
 
 An exported backup is a separate snapshot with the password you chose during export. Changes on one device do not sync to the other. Keep your own backup before uninstalling or clearing app data. Android automatic backup excludes the vault. There is no password recovery. This preview has not undergone an independent security audit.
 

@@ -40,21 +40,21 @@ jobs:
       - name: Verify Windows GUI subsystem
         shell: pwsh
         run: |
-          $exe = [System.IO.File]::ReadAllBytes((Resolve-Path 'src-tauri/target/release/Zenvellia.exe'))
+          $exe = [System.IO.File]::ReadAllBytes((Resolve-Path 'src-tauri/target/release/Aumbry.exe'))
           $peOffset = [BitConverter]::ToInt32($exe, 60)
           $subsystem = [BitConverter]::ToUInt16($exe, $peOffset + 92)
-          if ($subsystem -ne 2) { throw "Zenvellia.exe is not a Windows GUI executable (subsystem $subsystem)" }
+          if ($subsystem -ne 2) { throw "Aumbry.exe is not a Windows GUI executable (subsystem $subsystem)" }
       - name: Package Windows preview
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path package | Out-Null
-          Copy-Item src-tauri/target/release/Zenvellia.exe package/Zenvellia.exe
+          Copy-Item src-tauri/target/release/Aumbry.exe package/Aumbry.exe
           Copy-Item WINDOWS_README.txt package/README.txt
-          Compress-Archive -Path package/Zenvellia.exe,package/README.txt -DestinationPath Zenvellia-windows-x64-preview.zip
+          Compress-Archive -Path package/Aumbry.exe,package/README.txt -DestinationPath Aumbry-windows-x64-preview.zip
       - name: Upload Windows preview package
         uses: actions/upload-artifact@v4
         with:
-          name: zenvellia-windows-x64-preview
-          path: Zenvellia-windows-x64-preview.zip
+          name: aumbry-windows-x64-preview
+          path: Aumbry-windows-x64-preview.zip
           if-no-files-found: error
           retention-days: 7

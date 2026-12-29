@@ -12,8 +12,8 @@ adb shell am start -W -n "$app/com.aumbry.app.MainActivity"
 
 for attempt in {1..12}; do
   if adb shell pidof "$app" >/dev/null &&
-     adb shell uiautomator dump /sdcard/zenvellia-ui.xml >/dev/null &&
-     adb shell cat /sdcard/zenvellia-ui.xml | grep -Fi 'Explore the demo' >/dev/null; then
+     adb shell uiautomator dump /sdcard/aumbry-ui.xml >/dev/null &&
+     adb shell cat /sdcard/aumbry-ui.xml | grep -Fi 'Explore the demo' >/dev/null; then
     exit 0
   fi
   sleep 2

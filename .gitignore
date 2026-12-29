@@ -20,9 +20,6 @@ src-tauri/gen/
 /src-tauri/icons/icon.icns
 
 # Vault files and local backups
-*.zenvellia
-*.zenvellia-*
-*.zenvellia.*.backup
 *.aumbry
 *.aumbry-*
 *.aumbry.*.backup

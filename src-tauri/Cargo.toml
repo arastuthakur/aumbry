@@ -1,12 +1,12 @@
 [package]
-name = "zenvellia"
+name = "aumbry"
 version = "0.3.0"
-description = "Zenvellia private personal workspace"
-authors = ["Zenvellia contributors"]
+description = "Aumbry private personal workspace"
+authors = ["Aumbry contributors"]
 edition = "2021"
 
 [lib]
-name = "zenvellia_lib"
+name = "aumbry_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
@@ -29,5 +29,5 @@ tempfile = "3"
 rfd = "=0.15.4"
 
 [[bin]]
-name = "Zenvellia"
+name = "Aumbry"
 path = "src/main.rs"
