@@ -133,16 +133,12 @@ jobs:
           with open(path, "r", encoding="utf-8") as f:
               text = f.read()
 
-          header = "import java.util.Properties\nimport java.io.FileInputStream\n"
-          if "import java.util.Properties" not in text:
-              text = header + text
-
           signing_block = """    signingConfigs {
                   create("release") {
                       val propsFile = rootProject.file("keystore.properties")
                       if (propsFile.exists()) {
-                          val props = Properties()
-                          FileInputStream(propsFile).use { props.load(it) }
+                          val props = java.util.Properties()
+                          java.io.FileInputStream(propsFile).use { props.load(it) }
                           storeFile = file(props.getProperty("storeFile"))
                           storePassword = props.getProperty("storePassword")
                           keyAlias = props.getProperty("keyAlias")
