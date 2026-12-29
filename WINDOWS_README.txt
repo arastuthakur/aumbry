@@ -8,7 +8,7 @@ temporary and is discarded when the demo is closed.
 
 Choose Create a vault to save notes and basic income/expense entries in an
 encrypted .zenvellia file at a location you choose. Choose Open a vault to reopen
-an existing .zenvellia or legacy .nook vault. Keep a separate backup and remember
+an existing .zenvellia, .aumbry or .nook vault. Keep a separate backup and remember
 your password: there is no recovery service. Lock Zenvellia before copying your
 vault to another Windows PC. When upgrading an older vault, Zenvellia creates an
 encrypted backup beside the original file.

@@ -131,7 +131,7 @@ fn unlock_vault(state: State<'_, AppState>, password: String, create: bool) -> R
     Ok(())
 }
 
-#[cfg(target_os = "android")]
+#[cfg(any(target_os = "android", test))]
 fn restore_android_vault(source: &std::path::Path, target: &std::path::Path, password: &str) -> Result<Vault, String> {
     use std::{fs, io};
     {
@@ -150,6 +150,33 @@ fn restore_android_vault(source: &std::path::Path, target: &std::path::Path, pas
     fs::File::open(source).and_then(|file| file.sync_all()).map_err(|e| format!("Could not sync vault: {e}"))?;
     fs::rename(source, target).map_err(|e| format!("Could not install the restored vault: {e}"))?;
     Vault::open(target, password, false)
+}
+
+#[cfg(test)]
+mod restore_tests {
+    use super::*;
+
+    #[test]
+    fn restore_validates_before_replacing_an_active_vault() {
+        let dir = tempfile::tempdir().unwrap();
+        let active = dir.path().join("active.aumbry");
+        let staged = dir.path().join("import.zenvellia");
+        let mut original = Vault::open(&active, "original password", true).unwrap();
+        original.save_note("original", "Original", "Keep this").unwrap();
+        drop(original);
+        let mut incoming = Vault::open(&staged, "import password", true).unwrap();
+        incoming.save_note("incoming", "Incoming", "Restore this").unwrap();
+        drop(incoming);
+
+        assert!(restore_android_vault(&staged, &active, "incorrect password").is_err());
+        assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 2);
+        let restored = restore_android_vault(&staged, &active, "import password").unwrap();
+        assert_eq!(restored.list_notes().unwrap()[0].body, "Restore this");
+        let previous = std::fs::read_dir(dir.path()).unwrap().filter_map(Result::ok)
+            .map(|entry| entry.path()).find(|path| path != &active).unwrap();
+        let old = Vault::open(&previous, "original password", false).unwrap();
+        assert_eq!(old.list_notes().unwrap()[0].body, "Keep this");
+    }
 }
 
 #[cfg(target_os = "android")]

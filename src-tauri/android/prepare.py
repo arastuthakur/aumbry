@@ -8,6 +8,10 @@ main = source.parent / "gen" / "android" / "app" / "src" / "main"
 plugin = main / "java" / "app" / "zenvellia" / "bridge"
 plugin.mkdir(parents=True, exist_ok=True)
 (plugin / "VaultFiles.kt").write_bytes((source / "VaultFiles.kt").read_bytes())
+(main.parents[1] / "zenvellia-bridge.pro").write_text(
+    "-keep class app.zenvellia.bridge.** { *; }\n",
+    encoding="utf-8",
+)
 
 manifest = main / "AndroidManifest.xml"
 text = manifest.read_text(encoding="utf-8")
