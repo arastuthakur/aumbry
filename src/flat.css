@@ -1,0 +1,130 @@
+/* Flat visual layer. Layout and interaction live in the existing components. */
+:root {
+  --flat-orange: #ff5722;
+  --flat-blue: #2196f3;
+  --flat-green: #4caf50;
+  --flat-amber: #ffc107;
+  --flat-purple: #9c27b0;
+  --flat-cyan: #00bcd4;
+  --flat-orange-dark: #bf360c;
+  --flat-blue-dark: #1976d2;
+  --flat-green-dark: #2e7d32;
+  --flat-cyan-dark: #00838f;
+  --flat-bg: #f3f4f6;
+  --flat-surface: #fff;
+  --flat-border: #e5e7eb;
+  --flat-text: #1f2937;
+  --flat-muted: #4b5563;
+}
+
+*, *::before, *::after { box-shadow: none !important; text-shadow: none !important; }
+body, .app-shell, .main-area { background: var(--flat-bg); color: var(--flat-text); }
+body, button, input, textarea, select, h1, h2, h3, .brand-mark, .vault-story h2, .coming-soon h2 {
+  font-family: Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+}
+h1, h2, h3 { color: var(--flat-text); font-weight: 700; }
+button, input, textarea, select { color: var(--flat-text); }
+button { transition: background-color 150ms ease, color 150ms ease; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 3px solid var(--flat-blue-dark);
+  outline-offset: 2px;
+}
+
+/* Navigation: simple dark surface and solid active state. */
+.sidebar { background: var(--flat-text); color: #fff; transition: none; }
+.brand { color: #fff; }
+.brand-mark { background: var(--flat-amber); color: var(--flat-text); border-radius: 8px; }
+.brand-period { color: var(--flat-amber); }
+.brand small, .workspace-label, .privacy-note, .sidebar-toggle { color: #e5e7eb; }
+.privacy-dot, .status-dot { background: var(--flat-green); }
+nav button, .sidebar-bottom button { color: #f3f4f6; border-radius: 6px; }
+nav button:hover, .sidebar-bottom button:hover { background: #374151; color: #fff; }
+nav button.active, .sidebar-bottom button.active { background: var(--flat-blue-dark); color: #fff; }
+nav button svg, .sidebar-bottom button svg { width: 24px; height: 24px; padding: 3px; flex-shrink: 0; border-radius: 4px; background: var(--flat-cyan); color: var(--flat-text); }
+nav button:nth-child(6n + 1) svg { background: var(--flat-orange); }
+nav button:nth-child(6n + 2) svg { background: var(--flat-blue); }
+nav button:nth-child(6n + 3) svg { background: var(--flat-green); }
+nav button:nth-child(6n + 4) svg { background: var(--flat-amber); }
+nav button:nth-child(6n + 5) svg { background: var(--flat-purple); color: #fff; }
+.sidebar button:focus-visible { outline-color: var(--flat-amber); }
+
+/* Solid surfaces, bright accents, and readable text. */
+header { background: var(--flat-surface); border-color: var(--flat-border); }
+.eyebrow, .section-kicker, .header-local, .empty-copy, .ledger-empty { color: var(--flat-muted); }
+.period-row p, .module-title > div > p:not(.eyebrow), .coming-soon p:not(.section-kicker) { color: var(--flat-muted); }
+.demo-notice { background: #fff3cd; color: #553900; border-color: var(--flat-amber); }
+.panel, .metric, .transaction-modal { background: var(--flat-surface); border: 1px solid var(--flat-border); border-radius: 8px; }
+.panel-heading h3, .metric h2, .record strong, .balance-row strong, .table-tools, .modal-header h2 { color: var(--flat-text); }
+.panel-heading p, .metric p, .record p, .activity p, .balance-row, .activity strong { color: var(--flat-muted); }
+.record, .activity, .balance-row, .table-tools { border-color: var(--flat-border); }
+.metric small, .metric small.indigo { color: var(--flat-muted); }
+.metric-icon, .metric-icon.indigo { background: var(--flat-blue); color: var(--flat-text); border-radius: 8px; }
+.metric:nth-child(4n + 2) .metric-icon { background: var(--flat-orange); color: var(--flat-text); }
+.metric:nth-child(4n + 3) .metric-icon { background: var(--flat-green); color: var(--flat-text); }
+.metric:nth-child(4n + 4) .metric-icon { background: var(--flat-amber); color: var(--flat-text); }
+.activity-icon.income { background: var(--flat-green); color: var(--flat-text); }
+.activity-icon.expense { background: var(--flat-orange); color: var(--flat-text); }
+.activity-amount strong.income, .record strong.income { color: var(--flat-green-dark); }
+.activity-amount strong.expense, .record strong.expense { color: var(--flat-orange-dark); }
+.progress { background: var(--flat-border); }
+.progress i { background: var(--flat-amber); }
+
+/* The existing welcome illustration becomes a flat geometric composition. */
+.welcome-banner { background: var(--flat-amber); color: var(--flat-text); border-radius: 8px; }
+.welcome-kicker, .welcome-banner p, .welcome-banner h2, .welcome-banner h2 em, .art-caption { color: var(--flat-text); }
+.welcome-banner h2, .welcome-banner h2 em { font-weight: 700; }
+.welcome-badge { background: #fff; border-color: var(--flat-text); color: var(--flat-text); border-radius: 6px; }
+.art-orbit { border: 2px solid var(--flat-text); }
+.art-disc { background: var(--flat-blue); color: var(--flat-text); }
+.art-spark { color: var(--flat-purple); }
+
+/* Controls: blue uses its darker variant behind white labels. */
+.add-button { background: var(--flat-blue-dark); color: #fff; border-radius: 6px; }
+.add-button:hover:not(:disabled) { background: #1565c0; }
+.add-button:active:not(:disabled) { background: #0d47a1; }
+.cancel { background: var(--flat-border); border-color: #6b7280; color: var(--flat-text); border-radius: 6px; }
+.cancel:hover:not(:disabled) { background: #d1d5db; }
+.icon-button { color: var(--flat-muted); }
+.icon-button:hover { background: var(--flat-border); color: var(--flat-text); }
+.sidebar-toggle { color: #fff; }
+.sidebar-toggle:hover { background: #374151; color: #fff; }
+.text-button, .record-action, .legacy-link, .page-error button { color: #155ca4; }
+.text-button:hover, .record-action:hover, .legacy-link:hover, .page-error button:hover { color: #0d47a1; }
+.vault-card input, .notes-layout input, .note-editor textarea, .ledger-search, .transaction-modal input, .transaction-modal select {
+  background: #fff;
+  border: 1px solid #6b7280;
+  color: var(--flat-text);
+  border-radius: 6px;
+}
+.vault-card input:focus-visible, .notes-layout input:focus-visible, .note-editor textarea:focus-visible {
+  outline: 3px solid var(--flat-blue-dark);
+  outline-offset: 2px;
+}
+input::placeholder, textarea::placeholder { color: #596273; opacity: 1; }
+.transaction-modal label, .vault-card label, .note-editor label { color: var(--flat-text); }
+.type-picker { background: var(--flat-border); }
+.type-picker button { color: var(--flat-text); }
+.type-picker button.selected.expense { background: var(--flat-orange-dark); color: #fff; }
+.type-picker button.selected.income { background: var(--flat-green-dark); color: #fff; }
+.note-item { background: var(--flat-bg); border: 1px solid #6b7280; color: var(--flat-text); }
+.note-item:hover:not(:disabled) { background: #dbeafe; }
+.modal-backdrop { background: #1f293799; }
+.vault-error, .vault-card .vault-error { color: #a12615; }
+.page-error { background: #fff1f0; color: #8a1f11; border-color: #fca5a5; }
+
+/* Welcome and unlock screen retain their existing layout. */
+.vault-screen { background: var(--flat-bg); }
+.vault-story { background: var(--flat-blue-dark); color: #fff; }
+.vault-story::after { color: #ffffff24; }
+.vault-wordmark, .vault-story .welcome-kicker, .vault-story h2, .vault-story h2 em, .vault-story p, .vault-story-foot { color: #fff; }
+.vault-wordmark > span:last-child { color: var(--flat-amber); }
+.vault-story h2, .vault-story h2 em { font-weight: 700; }
+.vault-card { background: var(--flat-surface); border: 1px solid var(--flat-border); border-radius: 8px; }
+.vault-card-icon { background: var(--flat-cyan); color: var(--flat-text); border-radius: 8px; }
+.vault-card h1 { color: var(--flat-text); font-weight: 700; }
+.vault-card > p:not(.section-kicker), .vault-foot { color: var(--flat-muted); }
+.vault-path { background: #e3f2fd; color: var(--flat-text); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
