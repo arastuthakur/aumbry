@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { invoke, isTauri } from '@tauri-apps/api/core'
 import { ArrowRight, FolderOpen, KeyRound, LockKeyhole, Plus } from 'lucide-react'
-import { AumbryMark } from './BrandMark'
+import { ZenvelliaMark } from './BrandMark'
 
 type Note = { id: string; title: string; body: string; updated_at: string }
 
@@ -9,6 +9,7 @@ export function VaultGate({ children }: { children: (logout: () => void, demo: b
   const [legacy, setLegacy] = useState(false)
   const [mobile, setMobile] = useState(false)
   const [path, setPath] = useState('')
+  const [restoring, setRestoring] = useState(false)
   const [create, setCreate] = useState(false)
   const [unlocked, setUnlocked] = useState(false)
   const [demo, setDemo] = useState(false)
@@ -17,23 +18,36 @@ export function VaultGate({ children }: { children: (logout: () => void, demo: b
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   useEffect(() => {
-    if (!isTauri()) { setError('Open the Aumbry app to use the local vault.'); return }
+    if (unlocked) return
+    if (!isTauri()) { setError('Open the Zenvellia app to use the local vault.'); return }
     invoke<boolean>('is_mobile').then(setMobile).catch(() => {})
     invoke<boolean>('legacy_vault_exists').then(setLegacy).catch(e => setError(String(e)))
-  }, [])
+  }, [unlocked])
   async function choose(creating: boolean) {
     setError(''); setBusy(true)
-    try { const selected = await invoke<string | null>('choose_vault', { create: creating }); if (selected) { setPath(selected); setCreate(creating); setPassword(''); setConfirmation('') } } catch (err) { setError(String(err)) } finally { setBusy(false) }
+    try { const selected = await invoke<string | null>('choose_vault', { create: creating }); if (selected) { setPath(selected); setCreate(creating); setRestoring(false); setPassword(''); setConfirmation('') } } catch (err) { setError(String(err)) } finally { setBusy(false) }
   }
   async function chooseLegacy() {
-    setError('')
-    try { const selected = await invoke<string>('select_legacy_vault'); setPath(selected); setCreate(false); setPassword(''); setConfirmation('') } catch (err) { setError(String(err)) }
+    setError(''); setBusy(true)
+    try { const selected = await invoke<string>('select_legacy_vault'); setPath(selected); setCreate(false); setRestoring(mobile); setPassword(''); setConfirmation('') } catch (err) { setError(String(err)) } finally { setBusy(false) }
+  }
+  async function importBackup() {
+    setError(''); setBusy(true)
+    try {
+      if (await invoke<boolean>('import_vault')) {
+        setPath('Selected vault file')
+        setCreate(false)
+        setRestoring(true)
+        setPassword('')
+        setConfirmation('')
+      }
+    } catch (err) { setError(String(err)) } finally { setBusy(false) }
   }
   async function unlock(e: React.FormEvent) {
     e.preventDefault(); setError('')
     if (create && password !== confirmation) { setError('Passwords do not match.'); return }
     setBusy(true)
-    try { await invoke('unlock_vault', { password, create }); setPassword(''); setConfirmation(''); setCreate(false); setUnlocked(true) } catch (err) { setError(String(err)) } finally { setBusy(false) }
+    try { await invoke('unlock_vault', { password, create }); setPassword(''); setConfirmation(''); setPath(''); setCreate(false); setRestoring(false); setUnlocked(true) } catch (err) { setError(String(err)) } finally { setBusy(false) }
   }
   async function startDemo() { setBusy(true); setError(''); setPassword(''); setConfirmation(''); try { await invoke('start_demo'); setDemo(true); setUnlocked(true) } catch (err) { setError(String(err)) } finally { setBusy(false) } }
   async function logout() { if (!window.confirm(demo ? 'Leave the demo? Demo changes will be discarded.' : 'Lock your vault? Any unsaved note changes will be lost.')) return; try { await invoke('lock_vault'); setUnlocked(false); setDemo(false) } catch (err) { setError(String(err)) } }
@@ -42,8 +56,8 @@ export function VaultGate({ children }: { children: (logout: () => void, demo: b
     <div className="vault-screen">
       <div className="vault-story">
         <div className="vault-wordmark">
-          <AumbryMark size={38} dark={false} />
-          <span className="wordmark-text">aumbry<span className="brand-period">.</span></span>
+          <ZenvelliaMark size={38} dark={false} />
+          <span className="wordmark-text">zenvellia<span className="brand-period">.</span></span>
         </div>
         <div className="vault-story-copy">
           <span className="welcome-kicker">YOUR LIFE, IN ONE PLACE</span>
@@ -55,10 +69,10 @@ export function VaultGate({ children }: { children: (logout: () => void, demo: b
 
       <form className="vault-card" onSubmit={unlock}>
         <div className="vault-card-badge">
-          <AumbryMark size={44} dark />
+          <ZenvelliaMark size={44} dark />
         </div>
-        <p className="section-kicker">WELCOME TO AUMBRY</p>
-        <h1>{path ? (create ? 'Create your vault.' : 'Unlock your vault.') : 'Your space, anywhere.'}</h1>
+        <p className="section-kicker">WELCOME TO ZENVELLIA</p>
+        <h1>{path ? (restoring ? 'Restore your vault.' : create ? 'Create your vault.' : 'Unlock your vault.') : 'Your space, anywhere.'}</h1>
         <p className="vault-subtitle">{mobile ? 'Try the temporary demo first, or unlock your encrypted on-device vault.' : 'Try the temporary demo first, or choose a private vault file to save your work.'}</p>
 
         <button type="button" className="add-button vault-primary-btn" disabled={busy || !isTauri()} onClick={startDemo}>
@@ -80,8 +94,14 @@ export function VaultGate({ children }: { children: (logout: () => void, demo: b
           </button>
         </div>
 
+        {mobile && (
+          <button type="button" className="legacy-link" disabled={busy} onClick={importBackup}>
+            <FolderOpen size={14} />
+            <span>Restore from an encrypted file</span>
+          </button>
+        )}
         {legacy && (
-          <button type="button" className="legacy-link" onClick={chooseLegacy}>
+          <button type="button" className="legacy-link" disabled={busy} onClick={chooseLegacy}>
             <KeyRound size={14} />
             <span>Open my previous local vault</span>
           </button>
@@ -90,6 +110,7 @@ export function VaultGate({ children }: { children: (logout: () => void, demo: b
         {path && (
           <div className="vault-unlock-section">
             <div className="vault-path" title={path}>{path}</div>
+            {restoring && <p className="vault-helper">This file becomes your active vault. If a vault already exists on this device, it is kept as a previous local vault.</p>}
             <label>
               Password
               <input type="password" required minLength={12} autoComplete={create ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} />
@@ -104,7 +125,7 @@ export function VaultGate({ children }: { children: (logout: () => void, demo: b
               </>
             )}
             <button className="add-button vault-primary-btn" disabled={busy}>
-              <span>{busy ? 'Unlocking…' : create ? 'Create my vault' : 'Unlock my vault'}</span>
+              <span>{busy ? 'Working…' : restoring ? 'Restore and unlock' : create ? 'Create my vault' : 'Unlock my vault'}</span>
               <ArrowRight size={16} />
             </button>
           </div>
@@ -113,7 +134,7 @@ export function VaultGate({ children }: { children: (logout: () => void, demo: b
         {error && <p className="vault-error" role="alert">{error}</p>}
         <div className="vault-foot">
           <LockKeyhole size={12} />
-          <span>{mobile ? 'ENCRYPTED LOCAL VAULT ON THIS DEVICE' : 'LOCK AUMBRY BEFORE COPYING YOUR VAULT FILE'}</span>
+          <span>{mobile ? 'ENCRYPTED LOCAL VAULT ON THIS DEVICE' : 'LOCK ZENVELLIA BEFORE COPYING YOUR VAULT FILE'}</span>
         </div>
       </form>
     </div>

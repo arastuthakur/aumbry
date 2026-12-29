@@ -21,7 +21,7 @@ pub struct Vault { connection: Connection }
 impl Vault {
     pub fn demo() -> Result<Self, String> {
         let connection = Connection::open_in_memory().map_err(|e| e.to_string())?;
-        connection.execute_batch(&format!("CREATE TABLE vault_metadata (version INTEGER NOT NULL); INSERT INTO vault_metadata VALUES (2); CREATE TABLE notes (id TEXT PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP); {FINANCE_SCHEMA} INSERT INTO finance_entries VALUES ('demo-income','2027-01-28','Example income',10000000,'income','Salary','Everyday account'), ('demo-expense','2027-01-27','Example groceries',350000,'expense','Groceries','Everyday account'); INSERT INTO notes(id,title,body) VALUES ('demo-note','Welcome to Aumbry','This is a private, temporary demo. Create a vault to save your own notes and transactions.');")).map_err(|e| e.to_string())?;
+        connection.execute_batch(&format!("CREATE TABLE vault_metadata (version INTEGER NOT NULL); INSERT INTO vault_metadata VALUES (2); CREATE TABLE notes (id TEXT PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP); {FINANCE_SCHEMA} INSERT INTO finance_entries VALUES ('demo-income','2027-01-28','Example income',10000000,'income','Salary','Everyday account'), ('demo-expense','2027-01-27','Example groceries',350000,'expense','Groceries','Everyday account'); INSERT INTO notes(id,title,body) VALUES ('demo-note','Welcome to Zenvellia','This is a private, temporary demo. Create a vault to save your own notes and transactions.');")).map_err(|e| e.to_string())?;
         Ok(Self { connection })
     }
     pub fn open(path: &Path, password: &str, create: bool) -> Result<Self, String> {
@@ -48,6 +48,26 @@ impl Vault {
     pub fn list_notes(&self) -> Result<Vec<Note>, String> {
         let mut statement = self.connection.prepare("SELECT id,title,body,updated_at FROM notes ORDER BY updated_at DESC, id").map_err(|e| e.to_string())?;
         let notes = statement.query_map([], |r| Ok(Note { id:r.get(0)?, title:r.get(1)?, body:r.get(2)?, updated_at:r.get(3)? })).map_err(|e| e.to_string())?.collect::<Result<Vec<_>,_>>().map_err(|e| e.to_string())?; Ok(notes)
+    }
+    pub fn verify(&self) -> Result<(), String> {
+        verify_database(&self.connection)?;
+        self.connection
+            .prepare("SELECT id,title,body,updated_at FROM notes LIMIT 0")
+            .and_then(|_| self.connection.prepare("SELECT id,transaction_date,description,amount_minor,direction,category,account FROM finance_entries LIMIT 0"))
+            .map_err(|_| "Invalid or incomplete vault".to_string())?;
+        Ok(())
+    }
+
+    pub fn export(&self, path: &Path, password: &str) -> Result<(), String> {
+        if self.connection.path().is_none_or(str::is_empty) {
+            return Err("Create or open a private vault to export data".into());
+        }
+        if !(12..=1024).contains(&password.len()) || password.contains('\0') {
+            return Err("Password must contain 12 to 1024 bytes and no null character".into());
+        }
+        write_encrypted_backup(&self.connection, path, password)?;
+        let snapshot = Self::open(path, password, false)?;
+        snapshot.verify()
     }
     pub fn save_note(&mut self, id: &str, title: &str, body: &str) -> Result<(), String> {
         if id.is_empty() || id.len() > 128 || title.trim().is_empty() || title.len() > 500 || body.len() > 1_000_000 { return Err("Provide a title and a note under 1 MB".into()); }
@@ -89,18 +109,55 @@ fn parse_amount(amount: &str) -> Result<i64, String> {
 fn backup_before_upgrade(source: &Connection, path: &Path, password: &str) -> Result<(), String> {
     let mut name = path.as_os_str().to_os_string(); name.push(format!(".before-v2-{}.backup", chrono::Utc::now().timestamp_millis())); let backup_path = std::path::PathBuf::from(name);
     fs::OpenOptions::new().write(true).create_new(true).open(&backup_path).map_err(|e| format!("Could not create backup: {e}"))?;
-    let mut destination = Connection::open_with_flags(&backup_path, OpenFlags::SQLITE_OPEN_READ_WRITE).map_err(|e| format!("Could not open backup: {e}"))?;
+    if let Err(error) = write_encrypted_backup(source, &backup_path, password) {
+        let _ = fs::remove_file(&backup_path);
+        return Err(error);
+    }
+    Ok(())
+}
+
+fn write_encrypted_backup(source: &Connection, path: &Path, password: &str) -> Result<(), String> {
+    let mut destination = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_WRITE).map_err(|e| format!("Could not open backup: {e}"))?;
     destination.pragma_update(None, "key", password).map_err(|e| format!("Could not secure backup: {e}"))?;
     { let backup = rusqlite::backup::Backup::new(source, &mut destination).map_err(|e| format!("Could not start backup: {e}"))?;
       if backup.step(-1).map_err(|e| format!("Could not write backup: {e}"))? != rusqlite::backup::StepResult::Done { return Err("Vault is busy; close other copies and retry".into()); } }
-    let result: String = destination.query_row("PRAGMA integrity_check", [], |r| r.get(0)).map_err(|e| format!("Backup verification failed: {e}"))?;
-    if result != "ok" { return Err("Backup integrity check failed; vault was not upgraded".into()); }
-    drop(destination); fs::OpenOptions::new().write(true).open(&backup_path).and_then(|f| f.sync_all()).map_err(|e| format!("Could not sync backup: {e}"))?;
+    verify_database(&destination)?;
+    drop(destination);
+    fs::OpenOptions::new().write(true).open(path).and_then(|f| f.sync_all()).map_err(|e| format!("Could not sync backup: {e}"))?;
+    Ok(())
+}
+
+fn verify_database(connection: &Connection) -> Result<(), String> {
+    let result: String = connection
+        .query_row("PRAGMA integrity_check", [], |row| row.get(0))
+        .map_err(|e| format!("Vault verification failed: {e}"))?;
+    if result != "ok" {
+        return Err("Vault integrity check failed".into());
+    }
     Ok(())
 }
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn backup_is_independent_and_unlocks_with_its_own_password() {
+        let dir = tempfile::tempdir().unwrap();
+        let source = dir.path().join("source");
+        let backup = tempfile::NamedTempFile::new_in(dir.path()).unwrap().into_temp_path();
+        let mut vault = Vault::open(&source, "source passphrase", true).unwrap();
+        vault.save_note("note", "Title", "Original content").unwrap();
+        vault.save_entry(LedgerInput {
+            id: "entry".into(), transaction_date: "2027-03-01".into(),
+            description: "Lunch".into(), amount: "21.05".into(),
+            direction: "expense".into(), category: "Food".into(), account: "Cash".into(),
+        }).unwrap();
+        vault.export(&backup, "backup passphrase").unwrap();
+        vault.delete_note("note").unwrap();
+        assert!(Vault::open(&backup, "source passphrase", false).is_err());
+        let restored = Vault::open(&backup, "backup passphrase", false).unwrap();
+        assert_eq!(restored.list_notes().unwrap()[0].body, "Original content");
+        assert_eq!(restored.ledger().unwrap().expense_minor, 2105);
+    }
     #[test]
     fn encrypted_notes_survive_reopen_and_reject_wrong_password() {
         let dir = tempfile::tempdir().unwrap(); let path = dir.path().join("vault.db");

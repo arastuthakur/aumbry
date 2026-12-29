@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Aumbry",
-  "version": "0.2.0",
+  "productName": "Zenvellia",
+  "version": "0.3.0",
   "identifier": "com.aumbry.app",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -10,7 +10,7 @@
     "frontendDist": "../dist"
   },
   "app": {
-    "windows": [{ "title": "Aumbry — your personal space", "width": 1280, "height": 800, "minWidth": 1100, "minHeight": 700, "resizable": true }],
+    "windows": [{ "title": "Zenvellia — your personal space", "width": 1280, "height": 800, "minWidth": 1100, "minHeight": 700, "resizable": true }],
     "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self';" }
   },
   "bundle": {
@@ -18,7 +18,7 @@
     "targets": ["nsis"],
     "category": "Finance",
     "shortDescription": "Private personal notes and finance vault",
-    "longDescription": "Aumbry keeps your personal workspace private and local.",
+    "longDescription": "Zenvellia keeps your personal workspace private and local.",
     "windows": { "nsis": { "displayLanguageSelector": false, "languages": ["English"], "installMode": "currentUser" } }
   }
 }

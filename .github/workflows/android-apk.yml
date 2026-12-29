@@ -1,32 +1,21 @@
-name: Android APK release
+name: Android checks and preview
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [main]
+    tags: ['v*']
+  pull_request:
   workflow_dispatch:
-    inputs:
-      target:
-        description: 'Android ABI target to build'
-        required: true
-        type: choice
-        default: aarch64
-        options:
-          - aarch64
-          - all
-      allow_debug_sign:
-        description: 'Allow debug-key signing if release keystore secrets are not set (preview only)'
-        required: false
-        type: boolean
-        default: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
+    env:
+      RELEASE_BUILD: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
 
     steps:
       - name: Checkout repository
@@ -58,13 +47,9 @@ jobs:
             echo "Android SDK not found at $SDK_ROOT"
             exit 1
           fi
-          NDK_VERSION=""
-          if [ -d "$SDK_ROOT/ndk" ]; then
-            NDK_VERSION="$(ls "$SDK_ROOT/ndk" | sort -V | tail -n 1)"
-          fi
-          if [ -z "$NDK_VERSION" ]; then
-            yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018"
-            NDK_VERSION="27.2.12479018"
+          NDK_VERSION="30.0.16248370"
+          if [ ! -d "$SDK_ROOT/ndk/$NDK_VERSION" ]; then
+            "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION"
           fi
           NDK_PATH="$SDK_ROOT/ndk/$NDK_VERSION"
           TOOLCHAIN_BIN="$NDK_PATH/toolchains/llvm/prebuilt/linux-x86_64/bin"
@@ -103,7 +88,9 @@ jobs:
         run: npm run build
 
       - name: Initialize Tauri Android project
-        run: npm run tauri -- android init --ci --skip-targets-install
+        run: |
+          npm run tauri -- android init --ci --skip-targets-install
+          python3 src-tauri/android/prepare.py
 
       - name: Configure APK signing
         shell: bash
@@ -112,19 +99,24 @@ jobs:
           STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          ALLOW_DEBUG_SIGN: ${{ inputs.allow_debug_sign || false }}
         run: |
           GRADLE_FILE="src-tauri/gen/android/app/build.gradle.kts"
-          if [ -n "$KEYSTORE_B64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+          if [ "$RELEASE_BUILD" = "true" ]; then
+            if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+              echo "::error::Tag builds require the existing Android release signing credentials."
+              exit 1
+            fi
+            VERSION="$(node -p "require('./package.json').version")"
+            test "$GITHUB_REF_NAME" = "v$VERSION"
             echo "Configuring release signing from GitHub Secrets..."
-            KEYSTORE_PATH="$(pwd)/src-tauri/gen/android/app/aumbry-release.p12"
+            KEYSTORE_PATH="$(pwd)/src-tauri/gen/android/app/zenvellia-release.p12"
             printf '%s' "$KEYSTORE_B64" | tr -d '\n\r ' | base64 --decode > "$KEYSTORE_PATH"
             keytool -list -keystore "$KEYSTORE_PATH" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null
             {
               echo "storeFile=$KEYSTORE_PATH"
-              echo "storePassword=$STORE_PASSWORD"
-              echo "keyAlias=$KEY_ALIAS"
-              echo "keyPassword=$KEY_PASSWORD"
+              printf "storePassword=%s\n" "${STORE_PASSWORD//\\/\\\\}"
+              printf "keyAlias=%s\n" "${KEY_ALIAS//\\/\\\\}"
+              printf "keyPassword=%s\n" "${KEY_PASSWORD//\\/\\\\}"
             } > src-tauri/gen/android/keystore.properties
 
             python3 - "$GRADLE_FILE" <<'PY'
@@ -168,8 +160,8 @@ jobs:
               f.write(text)
           PY
             echo "SIGN_MODE=release" >> "$GITHUB_ENV"
-          elif [ "$ALLOW_DEBUG_SIGN" = "true" ]; then
-            echo "::warning::Release keystore secrets missing; signing preview APK with the Android debug key."
+          else
+            echo "Signing a separate test package with the runner debug key."
             python3 - "$GRADLE_FILE" <<'PY'
           import re, sys
           path = sys.argv[1]
@@ -178,65 +170,90 @@ jobs:
           m = re.search(r'(?m)^([ \t]*(?:getByName\("release"\)|release)\s*\{)', text)
           if not m:
               raise SystemExit("Could not locate release buildType in build.gradle.kts")
-          inject = m.group(1) + '\n            signingConfig = signingConfigs.getByName("debug")'
+          inject = m.group(1) + '\n            signingConfig = signingConfigs.getByName("debug")\n            applicationIdSuffix = ".test"'
           text = text[:m.start()] + inject + text[m.end():]
           with open(path, "w", encoding="utf-8") as f:
               f.write(text)
           PY
             echo "SIGN_MODE=debug-preview" >> "$GITHUB_ENV"
-          else
-            echo "::error::Missing Android signing secrets. Add ANDROID_KEYSTORE_BASE64, ANDROID_STORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD under Settings -> Secrets and variables -> Actions (or re-run manually with allow_debug_sign=true for a preview APK)."
-            exit 1
           fi
 
-      - name: Build Android release APK
-        shell: bash
-        run: |
-          if [ "${{ inputs.target }}" = "all" ]; then
-            npm run tauri -- android build --ci --apk --split-per-abi --target aarch64 armv7 x86_64
-          else
-            npm run tauri -- android build --ci --apk --target aarch64
-          fi
+      - name: Build APKs
+        run: npm run tauri -- android build --ci --apk --split-per-abi --target aarch64 x86_64
 
-      - name: Collect and verify APK artifacts
+      - name: Verify APK signatures, versions and bundled libraries
         shell: bash
         run: |
           VERSION="$(node -p "require('./package.json').version")"
-          mkdir -p dist-apk
-          APKS="$(find src-tauri/gen/android/app/build/outputs/apk -type f -name '*-release.apk' ! -name '*-unsigned.apk' | sort)"
-          if [ -z "$APKS" ]; then
-            echo "No signed release APK files found!"
-            find src-tauri/gen/android/app/build/outputs/apk -type f -name '*.apk' || true
-            exit 1
-          fi
           BUILD_TOOLS="$(ls -d "$ANDROID_SDK_ROOT/build-tools/"* | sort -V | tail -n 1)"
-          APKSIGNER="$BUILD_TOOLS/apksigner"
+          ANALYZER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/apkanalyzer"
+          mkdir -p dist-apk
+          label=preview
+          if [ "$SIGN_MODE" = debug-preview ]; then label=test; fi
           while IFS= read -r apk; do
-            echo "Found APK: $apk"
-            base="$(basename "$apk")"
-            out="dist-apk/Aumbry-${VERSION}-${base}"
-            cp "$apk" "$out"
-            "$APKSIGNER" verify --print-certs "$out"
-          done <<< "$APKS"
-          ls -lh dist-apk/
+            "$BUILD_TOOLS/apksigner" verify --print-certs "$apk"
+            "$BUILD_TOOLS/zipalign" -c -P 16 4 "$apk"
+            arch="$(unzip -Z1 "$apk" | awk -F/ '/^lib\/[^/]+\/[^/]+\.so$/ {print $2}' | sort -u)"
+            case "$arch" in arm64-v8a|x86_64) ;; *) echo "Unexpected APK architecture: $arch"; exit 1;; esac
+            "$ANALYZER" manifest print "$apk" > "$RUNNER_TEMP/manifest.xml"
+            grep -F 'android:allowBackup="false"' "$RUNNER_TEMP/manifest.xml"
+            grep -F 'android:dataExtractionRules=' "$RUNNER_TEMP/manifest.xml"
+            test "$("$ANALYZER" manifest version-name "$apk")" = "$VERSION"
+            expected_id=com.aumbry.app
+            if [ "$SIGN_MODE" = debug-preview ]; then expected_id=com.aumbry.app.test; fi
+            test "$("$ANALYZER" manifest application-id "$apk")" = "$expected_id"
+            cp "$apk" "dist-apk/Zenvellia-$VERSION-$arch-$label.apk"
+          done < <(find src-tauri/gen/android/app/build/outputs/apk -type f -name '*-release.apk' ! -name '*-unsigned.apk')
+          test -s "dist-apk/Zenvellia-$VERSION-arm64-v8a-$label.apk"
+          test -s "dist-apk/Zenvellia-$VERSION-x86_64-$label.apk"
 
-      - name: Cleanup sensitive signing files
+      - name: Remove signing files
         if: always()
-        shell: bash
-        run: |
-          rm -f src-tauri/gen/android/app/aumbry-release.p12 src-tauri/gen/android/keystore.properties
+        run: rm -f src-tauri/gen/android/app/zenvellia-release.p12 src-tauri/gen/android/keystore.properties
 
-      - name: Upload APK artifact
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install and launch offline in an Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: bash src-tauri/android/smoke.sh
+
+      - name: Upload verified APKs
         uses: actions/upload-artifact@v4
         with:
-          name: aumbry-android-apk-${{ env.SIGN_MODE }}
+          name: zenvellia-android-${{ env.SIGN_MODE }}
           path: dist-apk/*.apk
           if-no-files-found: error
           retention-days: 14
 
-      - name: Publish APK to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+  publish-preview:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build-apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
         with:
-          files: dist-apk/*.apk
-          generate_release_notes: true
+          name: zenvellia-android-release
+          path: dist-apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Zenvellia ${{ github.ref_name }} Android preview
+          prerelease: true
+          make_latest: false
+          files: dist-apk/*-preview.apk
+          fail_on_unmatched_files: true
+          body: |
+            Android preview for offline notes and basic income and expense entries.
+            Use the arm64-v8a APK for compatible phones or x86_64 for compatible devices and emulators.
+            Existing Android installs signed with the same release key can update in place.
+            Try the temporary demo first. Export an encrypted vault backup before uninstalling.

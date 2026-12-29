@@ -1,12 +1,12 @@
 [package]
-name = "aumbry"
-version = "0.2.0"
-description = "Aumbry private personal workspace"
-authors = ["Aumbry contributors"]
+name = "zenvellia"
+version = "0.3.0"
+description = "Zenvellia private personal workspace"
+authors = ["Zenvellia contributors"]
 edition = "2021"
 
 [lib]
-name = "aumbry_lib"
+name = "zenvellia_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
@@ -23,13 +23,11 @@ tauri-runtime-wry = "=2.7.0"
 # Pinned because newer compatible-in-semver tauri-utils releases require a newer Rust compiler.
 tauri-utils = "=2.9.0"
 thiserror = "2"
+tempfile = "3"
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 rfd = "=0.15.4"
 
-[dev-dependencies]
-tempfile = "3"
-
 [[bin]]
-name = "Aumbry"
+name = "Zenvellia"
 path = "src/main.rs"

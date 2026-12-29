@@ -195,7 +195,13 @@ input::placeholder, textarea::placeholder { color: #596273; opacity: 1; }
 }
 
 /* Mobile & Android responsive layout */
-@media (max-width: 900px) {
+.vault-settings { max-width: 42rem; padding: 1.5rem; }
+.vault-settings p { margin: .75rem 0; }
+.vault-settings label { display: grid; gap: .4rem; margin: 1rem 0; }
+.vault-settings input { padding: .65rem; border: 1px solid var(--flat-border); border-radius: 6px; }
+.vault-settings .cancel { display: flex; align-items: center; gap: .5rem; margin-top: 1rem; }
+
+@media (max-width: 1099px) {
   html, body { min-width: 0; width: 100%; overflow-x: hidden; }
   .vault-screen { min-width: 0; width: 100%; grid-template-columns: 1fr; align-content: start; }
   .vault-story {
@@ -231,7 +237,7 @@ input::placeholder, textarea::placeholder { color: #596273; opacity: 1; }
   .brand-wordmark { font-size: 19px; }
   .brand small { display: none; }
   .mobile-brand-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
-  .mobile-brand-actions .icon-button { color: #f3f4f6; width: 34px; height: 34px; }
+  .mobile-brand-actions .icon-button { color: #f3f4f6; width: 44px; height: 44px; }
   .mobile-brand-actions .icon-button:hover { background: #374151; color: #fff; }
   .sidebar-toggle, .workspace-label, .privacy-note, .sidebar-bottom { display: none; }
   .sidebar nav {
@@ -243,7 +249,8 @@ input::placeholder, textarea::placeholder { color: #596273; opacity: 1; }
     -webkit-overflow-scrolling: touch;
   }
   .sidebar nav::-webkit-scrollbar { display: none; }
-  .sidebar nav button { height: 36px; padding: 0 11px; flex-shrink: 0; font-size: 13px; gap: 8px; }
+  .sidebar nav button[data-unavailable] { display: none; }
+  .sidebar nav button { height: 44px; padding: 0 11px; flex-shrink: 0; font-size: 13px; gap: 8px; }
   .sidebar nav button svg { width: 20px; height: 20px; padding: 2px; }
   .sidebar.collapsed nav button { justify-content: flex-start; padding: 0 11px; }
 
@@ -273,7 +280,7 @@ input::placeholder, textarea::placeholder { color: #596273; opacity: 1; }
   .record { flex-wrap: wrap; padding: 12px 16px; gap: 8px; }
   .notes-layout { grid-template-columns: 1fr; }
   .note-editor textarea { min-height: 220px; }
-  .transaction-modal { width: min(430px, 100%); padding: 18px; }
+  .transaction-modal { width: min(430px, 100%); max-height: 90dvh; overflow: auto; padding: 18px; }
   .modal-actions { flex-wrap: wrap; }
   .modal-actions button { flex: 1; min-height: 40px; justify-content: center; }
 }
