@@ -54,7 +54,7 @@ header { background: var(--flat-surface); border-color: var(--flat-border); }
 .period-row p, .module-title > div > p:not(.eyebrow), .coming-soon p:not(.section-kicker) { color: var(--flat-muted); }
 .demo-notice { background: #fff3cd; color: #553900; border-color: var(--flat-amber); }
 .panel, .metric, .transaction-modal { background: var(--flat-surface); border: 1px solid var(--flat-border); border-radius: 8px; }
-.panel-heading h3, .metric h2, .record strong, .balance-row strong, .table-tools, .modal-header h2 { color: var(--flat-text); }
+.panel-heading h3, .metric h2, .record strong, .balance-row strong, .table-tools, .modal-header h2, .period-row h2, .module-title h2, .coming-soon h2 { color: var(--flat-text); }
 .panel-heading p, .metric p, .record p, .activity p, .balance-row, .activity strong { color: var(--flat-muted); }
 .record, .activity, .balance-row, .table-tools { border-color: var(--flat-border); }
 .metric small, .metric small.indigo { color: var(--flat-muted); }
@@ -115,9 +115,9 @@ input::placeholder, textarea::placeholder { color: #596273; opacity: 1; }
 /* Welcome and unlock screen retain their existing layout. */
 .vault-screen { background: var(--flat-bg); }
 .vault-story { background: var(--flat-blue-dark); color: #fff; }
-.vault-story::after { color: #ffffff24; }
+.vault-story::after { color: #0d47a1; }
 .vault-wordmark, .vault-story .welcome-kicker, .vault-story h2, .vault-story h2 em, .vault-story p, .vault-story-foot { color: #fff; }
-.vault-wordmark > span:last-child { color: var(--flat-amber); }
+.vault-wordmark > span:last-child { color: #fff; }
 .vault-story h2, .vault-story h2 em { font-weight: 700; }
 .vault-card { background: var(--flat-surface); border: 1px solid var(--flat-border); border-radius: 8px; }
 .vault-card-icon { background: var(--flat-cyan); color: var(--flat-text); border-radius: 8px; }
