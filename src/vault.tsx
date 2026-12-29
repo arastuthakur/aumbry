@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import { invoke, isTauri } from '@tauri-apps/api/core'
+import { ArrowRight, FolderOpen, KeyRound, LockKeyhole, Plus } from 'lucide-react'
+import { AumbryMark } from './BrandMark'
 
 type Note = { id: string; title: string; body: string; updated_at: string }
 
 export function VaultGate({ children }: { children: (logout: () => void, demo: boolean) => React.ReactNode }) {
   const [legacy, setLegacy] = useState(false)
+  const [mobile, setMobile] = useState(false)
   const [path, setPath] = useState('')
   const [create, setCreate] = useState(false)
   const [unlocked, setUnlocked] = useState(false)
@@ -13,7 +16,11 @@ export function VaultGate({ children }: { children: (logout: () => void, demo: b
   const [confirmation, setConfirmation] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  useEffect(() => { if (!isTauri()) { setError('Open the Windows desktop app to use the local vault.'); return } invoke<boolean>('legacy_vault_exists').then(setLegacy).catch(e => setError(String(e))) }, [])
+  useEffect(() => {
+    if (!isTauri()) { setError('Open the Aumbry app to use the local vault.'); return }
+    invoke<boolean>('is_mobile').then(setMobile).catch(() => {})
+    invoke<boolean>('legacy_vault_exists').then(setLegacy).catch(e => setError(String(e)))
+  }, [])
   async function choose(creating: boolean) {
     setError(''); setBusy(true)
     try { const selected = await invoke<string | null>('choose_vault', { create: creating }); if (selected) { setPath(selected); setCreate(creating); setPassword(''); setConfirmation('') } } catch (err) { setError(String(err)) } finally { setBusy(false) }
@@ -31,7 +38,86 @@ export function VaultGate({ children }: { children: (logout: () => void, demo: b
   async function startDemo() { setBusy(true); setError(''); setPassword(''); setConfirmation(''); try { await invoke('start_demo'); setDemo(true); setUnlocked(true) } catch (err) { setError(String(err)) } finally { setBusy(false) } }
   async function logout() { if (!window.confirm(demo ? 'Leave the demo? Demo changes will be discarded.' : 'Lock your vault? Any unsaved note changes will be lost.')) return; try { await invoke('lock_vault'); setUnlocked(false); setDemo(false) } catch (err) { setError(String(err)) } }
   if (unlocked) return <>{children(logout, demo)}{error && <div role="alert">{error}</div>}</>
-  return <div className="vault-screen"><div className="vault-story"><div className="vault-wordmark"><span className="brand-mark">n.</span> nook<span>.</span></div><div><span className="welcome-kicker">YOUR LIFE, IN ONE PLACE</span><h2>A little space<br/>to think <em>clearly.</em></h2><p>Your notes in an encrypted file you can carry with you.</p></div><div className="vault-story-foot">✳ &nbsp; YOUR MONEY &nbsp; / &nbsp; YOUR NOTES &nbsp; / &nbsp; YOUR SPACE</div></div><form className="vault-card" onSubmit={unlock}><span className="vault-card-icon">✳</span><p className="section-kicker">WELCOME TO NOOK</p><h1>{path ? (create ? 'Create your vault.' : 'Unlock your vault.') : 'Your space, anywhere.'}</h1><p>Explore the demo first, or choose a private vault file to save your work.</p><button type="button" className="add-button" disabled={busy || !isTauri()} onClick={startDemo}>Explore the demo →</button><p>The demo is temporary and does not access your vault.</p><div className="vault-file-actions"><button type="button" className="cancel" onClick={() => choose(false)} disabled={busy}>Open a vault</button><button type="button" className="cancel" onClick={() => choose(true)} disabled={busy}>Create a vault</button></div>{legacy && <button type="button" className="legacy-link" onClick={chooseLegacy}>Open my previous local vault</button>}{path && <><div className="vault-path" title={path}>{path}</div><label>Password<input type="password" required minLength={12} autoComplete={create ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)}/></label>{create && <><label>Confirm password<input type="password" required minLength={12} autoComplete="new-password" value={confirmation} onChange={e => setConfirmation(e.target.value)}/></label><p>Use a long, unique passphrase. There is no online password recovery.</p></>}<button className="add-button" disabled={busy}>{busy ? 'Unlocking…' : create ? 'Create my vault →' : 'Unlock my vault →'}</button></>}{error && <p className="vault-error" role="alert">{error}</p>}<div className="vault-foot">✦ &nbsp; LOCK NOOK BEFORE COPYING YOUR VAULT FILE</div></form></div>
+  return (
+    <div className="vault-screen">
+      <div className="vault-story">
+        <div className="vault-wordmark">
+          <AumbryMark size={38} dark={false} />
+          <span className="wordmark-text">aumbry<span className="brand-period">.</span></span>
+        </div>
+        <div className="vault-story-copy">
+          <span className="welcome-kicker">YOUR LIFE, IN ONE PLACE</span>
+          <h2>A quiet alcove<br />to think <em>clearly.</em></h2>
+          <p>{mobile ? 'Your notes and entries encrypted right on this device.' : 'Your notes and everyday ledger in one encrypted file you own.'}</p>
+        </div>
+        <div className="vault-story-foot">YOUR MONEY &nbsp; / &nbsp; YOUR NOTES &nbsp; / &nbsp; YOUR SPACE</div>
+      </div>
+
+      <form className="vault-card" onSubmit={unlock}>
+        <div className="vault-card-badge">
+          <AumbryMark size={44} dark />
+        </div>
+        <p className="section-kicker">WELCOME TO AUMBRY</p>
+        <h1>{path ? (create ? 'Create your vault.' : 'Unlock your vault.') : 'Your space, anywhere.'}</h1>
+        <p className="vault-subtitle">{mobile ? 'Try the temporary demo first, or unlock your encrypted on-device vault.' : 'Try the temporary demo first, or choose a private vault file to save your work.'}</p>
+
+        <button type="button" className="add-button vault-primary-btn" disabled={busy || !isTauri()} onClick={startDemo}>
+          <span>Explore the demo</span>
+          <ArrowRight size={16} />
+        </button>
+        <p className="vault-helper">Demo data is temporary and never touches your vault.</p>
+
+        <div className="vault-divider"><span>OR USE A PRIVATE VAULT</span></div>
+
+        <div className="vault-file-actions">
+          <button type="button" className="cancel vault-action-btn" onClick={() => choose(false)} disabled={busy}>
+            <FolderOpen size={16} />
+            <span>{mobile ? 'Open my vault' : 'Open a vault'}</span>
+          </button>
+          <button type="button" className="cancel vault-action-btn" onClick={() => choose(true)} disabled={busy}>
+            <Plus size={16} />
+            <span>{mobile ? 'Create my vault' : 'Create a vault'}</span>
+          </button>
+        </div>
+
+        {legacy && (
+          <button type="button" className="legacy-link" onClick={chooseLegacy}>
+            <KeyRound size={14} />
+            <span>Open my previous local vault</span>
+          </button>
+        )}
+
+        {path && (
+          <div className="vault-unlock-section">
+            <div className="vault-path" title={path}>{path}</div>
+            <label>
+              Password
+              <input type="password" required minLength={12} autoComplete={create ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} />
+            </label>
+            {create && (
+              <>
+                <label>
+                  Confirm password
+                  <input type="password" required minLength={12} autoComplete="new-password" value={confirmation} onChange={e => setConfirmation(e.target.value)} />
+                </label>
+                <p className="vault-helper">Use a long, unique passphrase. There is no online password recovery.</p>
+              </>
+            )}
+            <button className="add-button vault-primary-btn" disabled={busy}>
+              <span>{busy ? 'Unlocking…' : create ? 'Create my vault' : 'Unlock my vault'}</span>
+              <ArrowRight size={16} />
+            </button>
+          </div>
+        )}
+
+        {error && <p className="vault-error" role="alert">{error}</p>}
+        <div className="vault-foot">
+          <LockKeyhole size={12} />
+          <span>{mobile ? 'ENCRYPTED LOCAL VAULT ON THIS DEVICE' : 'LOCK AUMBRY BEFORE COPYING YOUR VAULT FILE'}</span>
+        </div>
+      </form>
+    </div>
+  )
 }
 
 export function Notes({ onDirtyChange }: { onDirtyChange: (dirty: boolean) => void }) {

@@ -1,6 +1,15 @@
 <svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-  <defs><linearGradient id="a" x1="80" y1="40" x2="432" y2="472" gradientUnits="userSpaceOnUse"><stop stop-color="#818cf8"/><stop offset="1" stop-color="#3730a3"/></linearGradient></defs>
-  <rect width="512" height="512" rx="112" fill="url(#a)"/>
-  <path d="M256 94 430 172v46L256 140 82 218v-46l174-78Zm-130 157h260v142c0 20-16 36-36 36H162c-20 0-36-16-36-36V251Zm58 49v79h45v-79h-45Zm99 0v79h45v-79h-45Z" fill="white"/>
-  <path d="M101 423h310" stroke="#c7d2fe" stroke-width="20" stroke-linecap="round"/>
+  <!-- Background: Aumbry flat slate -->
+  <rect width="512" height="512" rx="112" fill="#1f2937"/>
+  <!-- Outer recessed alcove frame (clean cobalt arch) -->
+  <path d="M124 236C124 159.78 183.1 98 256 98C328.9 98 388 159.78 388 236V396C388 404.84 380.84 412 372 412H140C131.16 412 124 404.84 124 396V236Z" fill="#1976d2"/>
+  <!-- Warm amber inner sanctuary visible through the arched doorway -->
+  <path d="M172 242C172 192.29 209.61 152 256 152C302.39 152 340 192.29 340 242V382H172V242Z" fill="#ffc107"/>
+  <!-- Angled crisp white vault door swinging open slightly from the left -->
+  <path d="M172 242C172 197.82 204.2 160.8 246 153.2L246 386L172 386V242Z" fill="#ffffff"/>
+  <!-- Minimalist slate handle on the open door -->
+  <circle cx="222" cy="276" r="11" fill="#1f2937"/>
+  <!-- Crisp slate threshold bar flush with the alcove base -->
+  <rect x="110" y="380" width="292" height="32" rx="16" fill="#0f172a"/>
+  <rect x="128" y="380" width="256" height="5" rx="2.5" fill="#334155"/>
 </svg>

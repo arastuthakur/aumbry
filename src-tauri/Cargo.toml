@@ -1,12 +1,12 @@
 [package]
-name = "nook"
+name = "aumbry"
 version = "0.2.0"
-description = "Nook private personal workspace"
-authors = ["Nook contributors"]
+description = "Aumbry private personal workspace"
+authors = ["Aumbry contributors"]
 edition = "2021"
 
 [lib]
-name = "nook_lib"
+name = "aumbry_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
@@ -15,7 +15,6 @@ tauri-build = { version = "=2.6.0", features = [] }
 [dependencies]
 chrono = { version = "0.4", features = ["serde"] }
 rusqlite = { version = "0.32", features = ["bundled-sqlcipher-vendored-openssl", "chrono", "backup"] }
-rfd = "=0.15.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri = { version = "=2.6.0", features = [] }
@@ -25,9 +24,12 @@ tauri-runtime-wry = "=2.7.0"
 tauri-utils = "=2.9.0"
 thiserror = "2"
 
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+rfd = "=0.15.4"
+
 [dev-dependencies]
 tempfile = "3"
 
 [[bin]]
-name = "Nook"
+name = "Aumbry"
 path = "src/main.rs"

@@ -1,3 +1,3 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 
-fn main() { nook_lib::run(); }
+fn main() { aumbry_lib::run(); }

@@ -21,7 +21,7 @@ pub struct Vault { connection: Connection }
 impl Vault {
     pub fn demo() -> Result<Self, String> {
         let connection = Connection::open_in_memory().map_err(|e| e.to_string())?;
-        connection.execute_batch(&format!("CREATE TABLE vault_metadata (version INTEGER NOT NULL); INSERT INTO vault_metadata VALUES (2); CREATE TABLE notes (id TEXT PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP); {FINANCE_SCHEMA} INSERT INTO finance_entries VALUES ('demo-income','2027-01-28','Example income',10000000,'income','Salary','Everyday account'), ('demo-expense','2027-01-27','Example groceries',350000,'expense','Groceries','Everyday account'); INSERT INTO notes(id,title,body) VALUES ('demo-note','Welcome to Nook','This is a private, temporary demo. Create a vault to save your own notes and transactions.');")).map_err(|e| e.to_string())?;
+        connection.execute_batch(&format!("CREATE TABLE vault_metadata (version INTEGER NOT NULL); INSERT INTO vault_metadata VALUES (2); CREATE TABLE notes (id TEXT PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP); {FINANCE_SCHEMA} INSERT INTO finance_entries VALUES ('demo-income','2027-01-28','Example income',10000000,'income','Salary','Everyday account'), ('demo-expense','2027-01-27','Example groceries',350000,'expense','Groceries','Everyday account'); INSERT INTO notes(id,title,body) VALUES ('demo-note','Welcome to Aumbry','This is a private, temporary demo. Create a vault to save your own notes and transactions.');")).map_err(|e| e.to_string())?;
         Ok(Self { connection })
     }
     pub fn open(path: &Path, password: &str, create: bool) -> Result<Self, String> {
