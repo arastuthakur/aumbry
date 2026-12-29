@@ -79,4 +79,4 @@ The workflow verifies and installs the APK before publishing a prerelease. It ne
 
 Report bugs through [GitHub Issues](https://github.com/arastuthakur/aumbry/issues). Include the app version, operating system, and steps to reproduce with sample data. Keep vaults, passwords, signing keys, and financial records out of public reports.
 
-This repository currently has no project license file.
+Aumbry's source code is available under the [MIT License](LICENSE).
